@@ -2,7 +2,7 @@ x-fraude-runtime: &fraude-runtime
   build:
     context: .
     dockerfile: ms-ia-fraude/Dockerfile
-  environment:
+  environment: &fraude-env
     FRAUDE_DATABASE_URL: "host=postgres-fraude port=5432 dbname=db_ia_fraude user=fraude"
     IDENTITY_ISSUER: ${IDENTITY_ISSUER:-http://localhost:8001}
     IDENTITY_JWK_SET_URI: ${IDENTITY_JWK_SET_URI:-http://host.docker.internal:8001/oauth2/jwks}
@@ -90,6 +90,12 @@ services:
 
   ms-ia-fraude:
     <<: *fraude-runtime
+    environment:
+      <<: *fraude-env
+      EUREKA_URL: ${EUREKA_URL:-}
+      EUREKA_INSTANCE_HOSTNAME: ${FRAUDE_EUREKA_HOSTNAME:-ms-ia-fraude}
+      EUREKA_INSTANCE_PORT: ${FRAUDE_EUREKA_PORT:-8003}
+      EUREKA_INSTANCE_ID: ${FRAUDE_EUREKA_INSTANCE_ID:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:

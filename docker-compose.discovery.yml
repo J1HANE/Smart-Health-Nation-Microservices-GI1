@@ -1,0 +1,45 @@
+# Stack locale G1 pour tester la découverte de l’API fraude via Eureka.
+services:
+  service-registry:
+    build: ./service-registry
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      EUREKA_RESPONSE_CACHE_UPDATE_INTERVAL_MS: "1000"
+    ports:
+      - "127.0.0.1:${REGISTRY_HOST_PORT:-18761}:8761"
+    networks:
+      - smart-health-net
+
+  gateway-redis:
+    image: redis:7-alpine
+    networks:
+      - smart-health-net
+
+  api-gateway:
+    build: ./api-gateway
+    depends_on:
+      service-registry:
+        condition: service_healthy
+      gateway-redis:
+        condition: service_started
+    environment:
+      EUREKA_URL: http://service-registry:8761/eureka/
+      FRAUDE_SERVICE_URI: lb://ms-ia-fraude
+      HEALTH_FRAUDE_URI: lb://ms-ia-fraude
+      IDENTITY_ISSUER: ${IDENTITY_ISSUER:-http://localhost:8001}
+      IDENTITY_JWK_SET_URI: ${IDENTITY_JWK_SET_URI:-http://host.docker.internal:8001/oauth2/jwks}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-platform-api}
+      REDIS_HOST: gateway-redis
+    ports:
+      - "127.0.0.1:${DISCOVERY_GATEWAY_PORT:-18080}:8080"
+    networks:
+      - smart-health-net
+
+  ms-ia-fraude:
+    depends_on:
+      service-registry:
+        condition: service_healthy
+    environment:
+      EUREKA_URL: http://service-registry:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: ms-ia-fraude
+      EUREKA_INSTANCE_PORT: "8003"

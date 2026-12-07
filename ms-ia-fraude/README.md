@@ -267,3 +267,21 @@ d'une même FSE réutilise son orientation.
   l'outbox. En cas d'échec Kafka, il réessaie avec le même identifiant
   d'événement et la même référence de paiement. Garder le worker démarré
   pour publier les décisions prises via l'API.
+
+## Enregistrement dans Eureka
+
+La configuration locale de [découverte Docker Compose](../docker-compose.discovery.yml)
+connecte l’API et le gateway au même registre et annonce `ms-ia-fraude:8003`
+sur leur réseau partagé. Depuis la racine du dépôt :
+
+```bash
+MS_IA_FRAUDE_PORT=18013 docker compose --env-file .env.example \
+  -f docker-compose.yml -f docker-compose.discovery.yml \
+  -p shn-discovery up -d --build api-gateway ms-ia-fraude
+```
+
+Le tableau de bord Eureka est sur [localhost:18761](http://localhost:18761/).
+Le [contrôle de santé du gateway](http://localhost:18080/actuator/health/services)
+résout le service fraude via Eureka. Les appels métier utilisent le JWT G1.
+
+Pour une exécution hors de cette configuration, D

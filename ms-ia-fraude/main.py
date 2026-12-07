@@ -29,6 +29,7 @@ from external_clients import (
 from historique import ReferenceFSEReutilisee, enregistrer_controle
 from supervision import router as supervision_router
 from decisions import router as decisions_router
+from registre import cycle_eureka
 from rules import comparer_consultation, verifier_consultation
 from stockage import DestinationHistorique, historique_configure
 
@@ -132,6 +133,7 @@ class ReponseAnalyse(BaseModel):
 
 app = FastAPI(
     title="ms-ia-fraude",
+    lifespan=cycle_eureka,
     description="Prototype local du contrôle de cohérence avec un DPI simulé.",
 )
 
